@@ -1,8 +1,55 @@
 # Eco Report – Smart City Issue Reporting System 🌱🏛️
 
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-3-38BDF8?logo=tailwindcss&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Deployed](https://img.shields.io/badge/Deployed-Vercel%20%2B%20Render-black)
+
+### 🔗 Live Demo
+| | Link |
+|---|---|
+| 🌐 **Website** | https://ecoreportproject.vercel.app |
+| ⚙️ **API health check** | https://eco-report-api.onrender.com/api/health |
+
+> ⏱️ The backend runs on a free tier, so the very first request after a long idle period can take up to ~50 seconds to wake up.
+
 **Eco Report** is a modern, full-stack, responsive web application engineered for smart cities. It empowers citizens to report civic defects and environmental hazards (such as garbage accumulation, toxic runoff, open drains, water leakages, broken streetlights, and damaged roads) by uploading photographic evidence with GPS geotagging. 
 
 Municipal administrators can review, approve, manage work crews, record status change history, and transparently notify citizens throughout the issue resolution lifecycle.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart LR
+    U[👤 Citizen / Admin<br/>Browser] -->|HTTPS| V[Vercel<br/>React + Vite frontend]
+    V -->|REST API + JWT| R[Render<br/>Node.js + Express API]
+    R -->|Mongoose| M[(MongoDB Atlas<br/>Database)]
+    R -->|Image upload| C[Cloudinary<br/>Image storage]
+```
+
+**Report lifecycle:** `Submitted → Under Review → Approved → In Progress → Resolved` (or `Rejected` with a reason). Citizens are notified at every step.
+
+---
+
+## 📸 Screenshots
+
+> Add your screenshots in a `docs/screenshots/` folder and they will appear here.
+
+| Home page | Submit a report |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Submit](docs/screenshots/submit-report.png) |
+
+| Citizen dashboard | Admin dashboard |
+|---|---|
+| ![Citizen](docs/screenshots/citizen-dashboard.png) | ![Admin](docs/screenshots/admin-dashboard.png) |
+
+| Analytics | Map view |
+|---|---|
+| ![Analytics](docs/screenshots/analytics.png) | ![Map](docs/screenshots/map-view.png) |
 
 ---
 
@@ -27,6 +74,7 @@ Municipal administrators can review, approve, manage work crews, record status c
 * **My Reports:** Searchable list of all reports submitted by the logged-in citizen with sorting and status filters.
 * **Visual Issue Tracker:** Interactive 5-phase operational timeline (**Submitted ➔ Under Review ➔ Approved ➔ In Progress ➔ Resolved**) and declined state with rejection reasons and supervisor timestamps.
 * **Notifications Center:** Database-backed alert inbox with unread counts and mark-as-read controls.
+* **Eco Rewards:** Earn points for verified reports, redeem coupons, and contribute to tree-planting.
 * **Profile & Security:** Edit contact details and secure password change flow with bcrypt validation.
 
 ### 🛡️ Municipal Admin Dashboard
@@ -42,6 +90,7 @@ Municipal administrators can review, approve, manage work crews, record status c
   * Interactive map modal showing exact coordinates.
 * **Pending Review Queue:** Dedicated triage board for new submissions.
 * **Citizen Directory:** Manage registered users, inspect submission metrics, and toggle account activation/suspension.
+* **Categories, Issues & Settings:** Manage issue categories, active issues, notifications, and admin settings.
 * **Data Intelligence & CSV Export:** Resolution rates, average resolution time in days/hours, locality breakdown, and one-click full database CSV export.
 
 ---
@@ -56,9 +105,10 @@ Municipal administrators can review, approve, manage work crews, record status c
 | **Maps & Charts** | Leaflet with OpenStreetMap, Recharts 2 |
 | **Notifications** | React Hot Toast |
 | **Backend** | Node.js, Express.js |
-| **Database** | MongoDB with Mongoose ODM (with automatic embedded memory server fallback) |
+| **Database** | MongoDB Atlas with Mongoose ODM (embedded in-memory DB fallback in development only) |
 | **Authentication** | JSON Web Tokens (JWT) & Bcrypt password hashing |
-| **Image Storage** | Cloudinary API (with automatic local storage fallback) |
+| **Image Storage** | Cloudinary API (local storage fallback in development only) |
+| **Hosting** | Vercel (frontend), Render (backend), MongoDB Atlas (database), Cloudinary (images), UptimeRobot (keep-alive) |
 | **Testing** | Node.js Built-in Test Runner (`node:test`, `node:assert`) |
 
 ---
@@ -68,7 +118,8 @@ Municipal administrators can review, approve, manage work crews, record status c
 ```
 ecoreportproject/
 ├── client/                     # Frontend Application (React + Vite + Tailwind)
-│   ├── public/
+│   ├── public/                 # _redirects (SPA fallback)
+│   ├── vercel.json             # SPA rewrite rules
 │   ├── src/
 │   │   ├── components/         # Reusable UI & Map components
 │   │   │   ├── common/         # Badges, modals, cards, skeletons
@@ -98,7 +149,7 @@ ecoreportproject/
 │   │   ├── middleware/         # JWT auth, Multer upload, centralized error handler
 │   │   ├── models/             # Mongoose schemas (User, Report, Notification)
 │   │   ├── routes/             # Express API routes
-│   │   ├── scripts/            # Seed script (demo data & admin bootstrap)
+│   │   ├── scripts/            # seed.js (dev demo data) & createAdmin.js (production admin)
 │   │   ├── validators/         # Zod request validators
 │   │   └── server.js           # Server entry point & middleware pipeline
 │   ├── tests/                  # Backend integration tests
@@ -106,7 +157,8 @@ ecoreportproject/
 │   ├── package.json
 │   └── .env.example
 │
-├── .env.example                # Root environment template
+├── render.yaml                 # Optional Render blueprint
+├── .env.example                # Pointer to server/client env templates
 ├── .gitignore
 ├── package.json                # Root scripts orchestrator
 └── README.md
@@ -174,30 +226,32 @@ Open `http://localhost:5173` in your browser.
 
 ---
 
-## 🔐 Demo Credentials & Seed Data
+## 🔐 Accounts & Seed Data
 
-In development, the server bootstraps sample records when the database is empty. Automatic demo seeding is disabled in production. The manual seed command below deletes existing records, so use it only with a disposable development database:
+* **Live site:** register a free citizen account at https://ecoreportproject.vercel.app/register. Administrator credentials are private and are shared with reviewers directly.
+* **Local development:** when the database is empty, the server inserts sample records automatically (disabled in production). To reset local demo data manually:
 
 ```bash
 cd server
-npm run seed
+npm run seed   # DELETES existing records - development databases only
 ```
 
-### Seeded Accounts
+Local demo accounts created by the seed script:
 
-| Role | Email | Password | Details |
-|---|---|---|---|
-| **Administrator** | `admin@ecoreport.org` | `Admin@123456` | Full municipal administrative privileges |
-| **Citizen (Client)** | `kavitha.ramesh@example.com` | `Citizen@123` | Active citizen with sample reports |
+| Role | Email | Password |
+|---|---|---|
+| Administrator | `admin@ecoreport.org` | `Admin@123456` |
+| Citizen | `kavitha.ramesh@example.com` | `Citizen@123` |
 
-These are local demo credentials only. Never use them for a public or production deployment.
+These exist **only in local development** and are never created in production.
 
 ---
 
 ## 🔒 Security & Admin Account Creation
 
 * **Client Registration:** Public registration only allows creating accounts with role `'client'`. Any client-passed `role` parameter is strictly overridden by backend middleware.
-* **First Admin Creation:** Create production administrator accounts through a protected, one-time server-side setup or database migration. The demo seed command is disabled in production and must only be used with disposable development data.
+* **First Admin Creation:** Production administrators are created with `npm run create-admin` (see Deployment). The demo seed command is disabled in production.
+* **Production Safeguards:** The server refuses to start in production without a strong `JWT_SECRET` or `MONGODB_URI`, and never falls back to a temporary database.
 * **Password Security:** Passwords are salted and hashed using `bcryptjs` with 10 rounds. Password hashes are excluded from API JSON responses.
 * **Rate Limiting:** Authentication attempts are rate-limited to 30 requests per 15 minutes per IP. Report submissions are rate-limited to 20 submissions per 15 minutes per IP.
 * **File Upload Protections:** Multer validates MIME types (`image/jpeg`, `image/png`, `image/webp`) and enforces a strict 5MB limit.
@@ -231,6 +285,12 @@ These are local demo credentials only. Never use them for a public or production
 * `PATCH /api/admin/clients/:id` - Toggle citizen account active status
 * `GET /api/admin/analytics` - Resolution rate, average resolution time, geographic breakdown
 * `GET /api/admin/export/csv` - Download full reports database as CSV
+
+### Rewards
+* `GET /api/rewards/overview` - Points balance, coupons and history
+* `POST /api/rewards/redeem` - Redeem a coupon
+* `POST /api/rewards/plant-tree` - Contribute points to tree planting
+* `PATCH /api/rewards/transactions/:id/use` - Mark a coupon as used
 
 ### Notifications
 * `GET /api/notifications` - Get user notifications & unread count
@@ -282,7 +342,22 @@ ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='StrongPass#2026' MONGODB_URI='<atlas
 $env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="StrongPass#2026"; $env:MONGODB_URI="<atlas-uri>"; npm run create-admin
 ```
 
-**Live demo:** _add your Vercel link here_
+**Keep-alive:** UptimeRobot pings `/api/health` every 5 minutes so the free Render service does not sleep.
+
+**Troubleshooting**
+
+| Problem | Fix |
+|---|---|
+| "Network error" on login/register | `CLIENT_URL` on Render must exactly match the Vercel URL (no trailing slash); redeploy Vercel after changing `VITE_API_URL` |
+| Server exits at startup | Check `JWT_SECRET` (32+ chars) and `MONGODB_URI` on Render |
+| Images disappear | Cloudinary variables missing or wrong |
+| 404 on page refresh | Ensure `client/vercel.json` is deployed |
+
+---
+
+## 👨‍💻 Author
+
+**Sireesh** – [GitHub](https://github.com/Sireesh-2830)
 
 ---
 
