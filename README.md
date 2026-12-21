@@ -141,11 +141,11 @@ Create a `.env` file in the `server` directory (or copy from `server/.env.exampl
 PORT=5000
 NODE_ENV=development
 CLIENT_URL=http://localhost:5173
-JWT_SECRET=eco_report_jwt_super_secret_key_2026_secure
+JWT_SECRET=<generate-a-random-secret>
 JWT_EXPIRE=7d
 
 # Optional external MongoDB (leave empty for automatic embedded database)
-MONGODB_URI=mongodb://localhost:27017/ecoreport
+MONGODB_URI=
 
 # Optional Cloudinary (leave empty to use local storage fallback)
 CLOUDINARY_CLOUD_NAME=
@@ -256,6 +256,33 @@ npm test
 # Or run both from root
 npm test
 ```
+
+---
+
+## ☁️ Free Deployment Guide
+
+| Part | Service | Settings |
+|---|---|---|
+| Database | MongoDB Atlas (M0 free) | Network Access: `0.0.0.0/0` |
+| Images | Cloudinary (free) | Copy cloud name, API key, API secret |
+| Backend (`server/`) | Render (free web service) | Root `server`, build `npm install`, start `npm start`, health check `/api/health` |
+| Frontend (`client/`) | Vercel (free) | Root `client`, build `npm run build`, output `dist` |
+
+**Backend environment variables (Render):** `NODE_ENV=production`, `CLIENT_URL` (your Vercel URL, no trailing slash), `MONGODB_URI`, `JWT_SECRET` (32+ random chars), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+
+**Frontend environment variable (Vercel):** `VITE_API_URL=https://<your-render-service>.onrender.com/api`
+
+**Create the first admin (run once from your laptop):**
+
+```bash
+cd server
+# macOS/Linux
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='StrongPass#2026' MONGODB_URI='<atlas-uri>' npm run create-admin
+# Windows PowerShell
+$env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="StrongPass#2026"; $env:MONGODB_URI="<atlas-uri>"; npm run create-admin
+```
+
+**Live demo:** _add your Vercel link here_
 
 ---
 

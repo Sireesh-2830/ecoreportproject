@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -8,35 +8,35 @@ import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 
 // Public Pages
-import HomePage from './pages/public/HomePage';
-import ExploreReportsPage from './pages/public/ExploreReportsPage';
-import ReportDetailPage from './pages/public/ReportDetailPage';
-import HowItWorksPage from './pages/public/HowItWorksPage';
-import AboutUsPage from './pages/public/AboutUsPage';
+const HomePage = lazy(() => import('./pages/public/HomePage'));
+const ExploreReportsPage = lazy(() => import('./pages/public/ExploreReportsPage'));
+const ReportDetailPage = lazy(() => import('./pages/public/ReportDetailPage'));
+const HowItWorksPage = lazy(() => import('./pages/public/HowItWorksPage'));
+const AboutUsPage = lazy(() => import('./pages/public/AboutUsPage'));
 
 // Auth Pages
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
 
 // Client Pages
-import ClientOverviewPage from './pages/client/ClientOverviewPage';
-import SubmitReportPage from './pages/client/SubmitReportPage';
-import MyReportsPage from './pages/client/MyReportsPage';
-import TrackIssuesPage from './pages/client/TrackIssuesPage';
-import ClientNotificationsPage from './pages/client/ClientNotificationsPage';
-import ClientProfilePage from './pages/client/ClientProfilePage';
-import ClientRewardsPage from './pages/client/ClientRewardsPage';
+const ClientOverviewPage = lazy(() => import('./pages/client/ClientOverviewPage'));
+const SubmitReportPage = lazy(() => import('./pages/client/SubmitReportPage'));
+const MyReportsPage = lazy(() => import('./pages/client/MyReportsPage'));
+const TrackIssuesPage = lazy(() => import('./pages/client/TrackIssuesPage'));
+const ClientNotificationsPage = lazy(() => import('./pages/client/ClientNotificationsPage'));
+const ClientProfilePage = lazy(() => import('./pages/client/ClientProfilePage'));
+const ClientRewardsPage = lazy(() => import('./pages/client/ClientRewardsPage'));
 
 // Admin Pages
-import AdminOverviewPage from './pages/admin/AdminOverviewPage';
-import AdminAllReportsPage from './pages/admin/AdminAllReportsPage';
-import AdminPendingReportsPage from './pages/admin/AdminPendingReportsPage';
-import AdminManageIssuesPage from './pages/admin/AdminManageIssuesPage';
-import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
-import AdminManageClientsPage from './pages/admin/AdminManageClientsPage';
-import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
-import AdminNotificationsPage from './pages/admin/AdminNotificationsPage';
-import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
+const AdminAllReportsPage = lazy(() => import('./pages/admin/AdminAllReportsPage'));
+const AdminPendingReportsPage = lazy(() => import('./pages/admin/AdminPendingReportsPage'));
+const AdminManageIssuesPage = lazy(() => import('./pages/admin/AdminManageIssuesPage'));
+const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
+const AdminManageClientsPage = lazy(() => import('./pages/admin/AdminManageClientsPage'));
+const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage'));
+const AdminNotificationsPage = lazy(() => import('./pages/admin/AdminNotificationsPage'));
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
 // Corner Pop-off Ad Banner
 import CornerAdPopup from './components/common/CornerAdPopup';
@@ -76,6 +76,13 @@ function App() {
         {/* Floating Bottom-Corner Rectangular Ad Popup */}
         <CornerAdPopup />
 
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center text-forest-800 text-sm font-medium">
+              Loading...
+            </div>
+          }
+        >
         <Routes>
           {/* Public Portal Routes */}
           <Route element={<MainLayout />}>
@@ -118,6 +125,7 @@ function App() {
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   );

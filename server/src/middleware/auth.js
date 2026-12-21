@@ -1,7 +1,18 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'eco_report_jwt_super_secret_key_2026';
+const DEV_FALLBACK_SECRET = 'eco_report_dev_only_secret_do_not_use_in_production';
+
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    console.error(
+      'FATAL: JWT_SECRET must be set to a random string of at least 32 characters in production.'
+    );
+    process.exit(1);
+  }
+}
+
+const JWT_SECRET = process.env.JWT_SECRET || DEV_FALLBACK_SECRET;
 
 // Middleware to authenticate user via JWT (supports Bearer header and cookie)
 const authenticate = async (req, res, next) => {

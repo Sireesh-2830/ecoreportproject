@@ -19,6 +19,10 @@ const rewardRoutes = require('./routes/rewardRoutes');
 
 const app = express();
 
+// Render/Vercel/etc. sit behind a reverse proxy. Without this, rate limiting
+// and secure cookies don't see the real client IP / HTTPS.
+app.set('trust proxy', 1);
+
 // Security and middleware
 app.use(
   helmet({
@@ -30,7 +34,8 @@ app.use(
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
-  process.env.CLIENT_URL
+  // Remove any trailing slash so it matches the browser's Origin header exactly
+  process.env.CLIENT_URL ? process.env.CLIENT_URL.trim().replace(/\/+$/, '') : null
 ].filter(Boolean);
 
 app.use(
@@ -93,6 +98,17 @@ const PORT = process.env.PORT || 5000;
 // Connect DB and start server
 const startServer = async () => {
   try {
+    if (process.env.NODE_ENV === 'production') {
+      const { isCloudinaryConfigured } = require('./config/cloudinary');
+      if (!isCloudinaryConfigured()) {
+        console.warn(
+          'WARNING: Cloudinary is not configured. Uploaded images will be stored on local disk and WILL BE LOST on restart/redeploy.'
+        );
+      }
+      if (!process.env.CLIENT_URL) {
+        console.warn('WARNING: CLIENT_URL is not set. Browsers on your frontend domain will be blocked by CORS.');
+      }
+    }
     await connectDB();
     await seedInitialDataIfEmpty();
     const server = app.listen(PORT, () => {
